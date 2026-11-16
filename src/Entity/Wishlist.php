@@ -60,9 +60,19 @@ class Wishlist
     #[ORM\OneToMany(targetEntity: Gift::class, mappedBy: 'wishlist')]
     private Collection $gifts;
 
+    /**
+     * @var Collection<int, User>
+     */
+    #[ORM\ManyToMany(targetEntity: User::class)]
+    #[ORM\JoinTable(name: 'wishlist_share')]
+    #[ORM\JoinColumn(name: 'wishlist_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
+    #[ORM\InverseJoinColumn(name: 'user_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
+    private Collection $share;
+
     public function __construct()
     {
         $this->gifts = new ArrayCollection();
+        $this->share = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -228,6 +238,30 @@ class Wishlist
                 $gift->setWishlist(null);
             }
         }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, User>
+     */
+    public function getShare(): Collection
+    {
+        return $this->share;
+    }
+
+    public function addShare(User $share): static
+    {
+        if (!$this->share->contains($share)) {
+            $this->share->add($share);
+        }
+
+        return $this;
+    }
+
+    public function removeShare(User $share): static
+    {
+        $this->share->removeElement($share);
 
         return $this;
     }
