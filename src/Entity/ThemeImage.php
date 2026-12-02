@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Repository\ThemeImageRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: ThemeImageRepository::class)]
 class ThemeImage
@@ -11,9 +12,11 @@ class ThemeImage
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['theme:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['theme:read'])]
     private ?string $imagePath = null;
 
     #[ORM\ManyToOne(inversedBy: 'themeImages')]

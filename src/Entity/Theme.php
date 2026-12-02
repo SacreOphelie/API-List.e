@@ -37,7 +37,7 @@ class Theme
      * @var Collection<int, ThemeImage>
      */
     #[ORM\OneToMany(targetEntity: ThemeImage::class, mappedBy: 'theme')]
-    // #[Groups(['theme:read'])]
+    #[Groups(['theme:read'])]
     private Collection $themeImages;
 
     #[ORM\Column(type: Types::TEXT)]
@@ -87,7 +87,6 @@ class Theme
     public function removeThemeImage(ThemeImage $themeImage): static
     {
         if ($this->themeImages->removeElement($themeImage)) {
-            // set the owning side to null (unless already changed)
             if ($themeImage->getTheme() === $this) {
                 $themeImage->setTheme(null);
             }
