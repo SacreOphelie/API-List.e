@@ -11,38 +11,54 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
+use ApiPlatform\Metadata\Post;
 
 // On autorise l'accès à l'API pour les entités Theme, avec les opérations GET et GET Collection
 #[ApiResource(
     operations: [
         new Get(),
-        new GetCollection()
+        new GetCollection(),
+        new Post()
     ],
+    // on autorise à lire les données
     normalizationContext: ['groups' => ['theme:read']],
+    // on autorise à écrire les données
+    denormalizationContext: ['groups' => ['theme:write']]
 )]
 #[ORM\Entity(repositoryClass: ThemeRepository::class)]
 class Theme
 {
+    // ID
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     #[Groups(['theme:read'])]
     private ?int $id = null;
 
+    // Nom du thème
     #[ORM\Column(length: 100)]
-    #[Groups(['theme:read'])]
+    #[Groups(['theme:read', 'theme:write'])]
+    // Sécurité : on ajoute des contraintes de validation pour le nom du thème
+    #[Assert\NotBlank(message: "Le nom est obligatoire")]
+    #[Assert\Length(max: 50, maxMessage: "50 caractères maximum")]
     private ?string $name = null;
+
+    // Description du thème
+    #[ORM\Column(type: Types::TEXT)]
+    #[Groups(['theme:read', 'theme:write'])]
+    #[Assert\NotBlank(message: "La description est obligatoire")]
+    #[Assert\Length(max: 200, maxMessage: "200 caractères maximum")]
+    private ?string $description = null;
 
     /**
      * @var Collection<int, ThemeImage>
      */
     #[ORM\OneToMany(targetEntity: ThemeImage::class, mappedBy: 'theme')]
-    #[Groups(['theme:read'])]
+    #[Groups(['theme:read', 'theme:write'])]
     private Collection $themeImages;
 
-    #[ORM\Column(type: Types::TEXT)]
-    #[Groups(['theme:read'])]
-    private ?string $description = null;
+
 
     public function __construct()
     {
