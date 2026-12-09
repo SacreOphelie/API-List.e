@@ -47,6 +47,7 @@ class Wishlist
     private ?Theme $theme = null;
 
     #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?ThemeImage $coverImage = null;
 
     #[ORM\Column]
