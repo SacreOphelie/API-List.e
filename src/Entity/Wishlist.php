@@ -47,8 +47,6 @@ class Wishlist
     private ?Theme $theme = null;
 
     #[ORM\ManyToOne]
-    // Si l'image de couverture est supprimée, définir la valeur sur null
-    #[ORM\JoinColumn(nullable: true,onDelete: 'SET NULL')]
     private ?ThemeImage $coverImage = null;
 
     #[ORM\Column]
