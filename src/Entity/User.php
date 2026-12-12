@@ -11,22 +11,29 @@ use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
-use ApiPlatform\Metadata\GetCollection;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 use ApiPlatform\Metadata\Post;
 // import de la contrainte UniqueEntity pour vérifier l'unicité de l'email
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+// Importation du fichier UserPasswordHasher pour le hashage du mot de passe
+use App\State\UserPasswordHasher;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
 #[ApiResource(
-    operations:[
-        new Get(),
-        new Post(),
+    operations: [
+        new Post(
+            // Avant de persister l'entité User, on passe par le processor UserPasswordHasher pour hasher le mot de passe
+            processor: UserPasswordHasher::class,
+            // On définit le contexte de validation pour le groupe 'user:create'
+            validationContext: ['groups' => ['Default', 'user:create']],
+        ),
+        // On autorise seulement la lecture de son propre profil
+        new Get(security: "is_granted('ROLE_USER') and object == user"),
     ],
-    normalizationContext: ['groups' => ['users:read']],
-    denormalizationContext: ['groups' => ['users:write']]
+    normalizationContext: ['groups' => ['user:read']],
+    denormalizationContext: ['groups' => ['user:create']],
 )]
 #[UniqueEntity(fields:['email'], message: 'Cet email est déjà utilisé.')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
@@ -54,6 +61,38 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     #[Assert\NotBlank]
     private ?string $password = null;
+
+    /**
+     * @var string The plain password
+     */
+    #[Groups(['user:create'])]
+    #[Assert\NotBlank(groups: ['user:create'])]
+    #[Assert\Length(
+        min: 8,
+        minMessage: 'Le mot de passe doit contenir au moins {{ limit }} caractères.',
+        groups: ['user:create']
+    )]
+    #[Assert\Regex(
+        pattern: '/[a-z]/',
+        message: 'Le mot de passe doit contenir au moins une minuscule.',
+        groups: ['user:create']
+    )]
+    #[Assert\Regex(
+        pattern: '/[A-Z]/',
+        message: 'Le mot de passe doit contenir au moins une majuscule.',
+        groups: ['user:create']
+    )]
+    #[Assert\Regex(
+        pattern: '/\d/',
+        message: 'Le mot de passe doit contenir au moins un chiffre.',
+        groups: ['user:create']
+    )]
+    #[Assert\Regex(
+        pattern: '/[^a-zA-Z\d]/',
+        message: 'Le mot de passe doit contenir au moins un caractère spécial.',
+        groups: ['user:create']
+    )]
+    private ?string $plainPassword = null;
 
     #[ORM\Column(length: 255)]
     #[Groups(['user:read', 'user:write'])]
@@ -107,6 +146,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     #[ORM\OneToMany(targetEntity: Wishlist::class, mappedBy: 'owner')]
     private Collection $wishlists;
+
+    // Le mot de passe en clair et qui n'est pas stocké
+    public function getPlainPassword(): ?string
+    {
+        return $this->plainPassword;
+    }
+
+    public function setPlainPassword(?string $plainPassword): static
+    {
+        $this->plainPassword = $plainPassword;
+        return $this;
+    }
 
     public function __construct()
     {
