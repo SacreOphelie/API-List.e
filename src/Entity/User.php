@@ -44,7 +44,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
-    #[Groups(['user_read', 'user:write'])]
+    #[Groups(['user_read', 'user:create'])]
     #[Assert\NotBlank]
     #[Assert\Email]
     private ?string $email = null;
@@ -59,7 +59,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      * @var string The hashed password
      */
     #[ORM\Column]
-    #[Assert\NotBlank]
     private ?string $password = null;
 
     /**
@@ -87,20 +86,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         message: 'Le mot de passe doit contenir au moins un chiffre.',
         groups: ['user:create']
     )]
-    #[Assert\Regex(
-        pattern: '/[^a-zA-Z\d]/',
-        message: 'Le mot de passe doit contenir au moins un caractère spécial.',
-        groups: ['user:create']
-    )]
     private ?string $plainPassword = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups(['user:read', 'user:write'])]
+    #[Groups(['user:read', 'user:create'])]
     #[Assert\NotBlank]
     private ?string $firstName = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups(['user:read', 'user:write'])]
+    #[Groups(['user:read', 'user:create'])]
     #[Assert\NotBlank]
     private ?string $lastName = null;
 
