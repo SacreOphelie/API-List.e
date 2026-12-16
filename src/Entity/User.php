@@ -18,6 +18,8 @@ use ApiPlatform\Metadata\Post;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 // Importation du fichier UserPasswordHasher pour le hashage du mot de passe
 use App\State\UserPasswordHasher;
+// Importation de la classe File pour la gestion des fichiers
+use Symfony\Component\HttpFoundation\File\File;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
@@ -28,6 +30,8 @@ use App\State\UserPasswordHasher;
             processor: UserPasswordHasher::class,
             // On définit le contexte de validation pour le groupe 'user:create'
             validationContext: ['groups' => ['Default', 'user:create']],
+            // On définit les formats d'entrée autorisés pour cette opération
+            inputFormats: ['multipart' => ['multipart/form-data'], 'jsonld' => ['application/ld+json']],
         ),
         // On autorise seulement la lecture de son propre profil
         new Get(security: "is_granted('ROLE_USER') and object == user"),
@@ -100,6 +104,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $profilePicture = null;
+
+    // On ajoute un champ qui ne s'enregisre pas dans la bdd 
+    #[Assert\Image(maxSize: '2M', mimeTypes: ['image/jpeg', 'image/png', 'image/webp'])]
+    #[Groups(['user:write'])]
+    private ?File $profilePictureFile = null;
 
     #[ORM\Column]
     private ?bool $isPublic = false;
@@ -275,6 +284,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->profilePicture = $profilePicture;
 
         return $this;
+    }
+
+    // On ajoute le fichier profilePictureFile pour la gestion du téléchargement de l'image
+    public function getProfilePictureFile(): ?File 
+    { 
+        return $this->profilePictureFile; 
+    }
+    public function setProfilePictureFile(?File $file): static 
+    { 
+        $this->profilePictureFile = $file; return $this; 
     }
 
     public function isPublic(): ?bool
