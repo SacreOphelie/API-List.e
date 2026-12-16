@@ -107,7 +107,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     // On ajoute un champ qui ne s'enregisre pas dans la bdd 
     #[Assert\Image(maxSize: '2M', mimeTypes: ['image/jpeg', 'image/png', 'image/webp'])]
-    #[Groups(['user:write'])]
+    #[Groups(['user:create'])]
     private ?File $profilePictureFile = null;
 
     #[ORM\Column]

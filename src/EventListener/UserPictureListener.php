@@ -6,6 +6,7 @@ use Doctrine\Bundle\DoctrineBundle\Attribute\AsEntityListener;
 use Doctrine\ORM\Events;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
+// Ranger les fichiers téléchargés dans le dossier public/images/profilePicture et mettre à jour le nom du fichier dans l'entité User
 #[AsEntityListener(event: Events::prePersist, entity: User::class)]
 final class UserPictureListener
 {

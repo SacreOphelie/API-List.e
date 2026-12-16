@@ -4,6 +4,7 @@ namespace App\Encoder;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Serializer\Encoder\DecoderInterface;
 
+// Lire la requête HTTP actuelle et récupérer les données du formulaire et les fichiers téléchargés
 final class MultipartDecoder implements DecoderInterface
 {
     public function __construct(private RequestStack $requestStack) {}
