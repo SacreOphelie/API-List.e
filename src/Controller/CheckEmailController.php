@@ -8,6 +8,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 
+
 /**
  * Envoyer côté client une réponse JSON indiquant si l'email existe déjà dans la base de données.
 */
