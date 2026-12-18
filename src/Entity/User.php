@@ -107,11 +107,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     // On ajoute un champ qui ne s'enregisre pas dans la bdd 
     #[Assert\Image(maxSize: '2M', mimeTypes: ['image/jpeg', 'image/png', 'image/webp'])]
-    #[Groups(['user:create'])]
+    #[Groups(['user:read', 'user:create'])]
     private ?File $profilePictureFile = null;
 
     #[ORM\Column]
-    private ?bool $isPublic = false;
+    #[Groups(['user:read', 'user:create'])]
+    private ?bool $isPublic = true;
 
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $favoriteColor = null;
