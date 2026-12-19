@@ -12,7 +12,23 @@ final class MultipartDecoder implements DecoderInterface
     public function decode(string $data, string $format, array $context = []): mixed
     {
         $request = $this->requestStack->getCurrentRequest();
-        return $request ? $request->request->all() + $request->files->all() : null;
+        if (!$request) {
+            return null;
+        }
+
+        // Les champs d'un formulaire multipart arrivent tous en texte :
+        // on convertit "true" / "false" en vrais booléens
+        $fields = array_map(static function (mixed $value) {
+            if ($value === 'true') {
+                return true;
+            }
+            if ($value === 'false') {
+                return false;
+            }
+            return $value;
+        }, $request->request->all());
+
+        return $fields + $request->files->all();
     }
 
     public function supportsDecoding(string $format): bool

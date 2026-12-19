@@ -32,6 +32,8 @@ use Symfony\Component\HttpFoundation\File\File;
             validationContext: ['groups' => ['Default', 'user:create']],
             // On définit les formats d'entrée autorisés pour cette opération
             inputFormats: ['multipart' => ['multipart/form-data'], 'jsonld' => ['application/ld+json']],
+            // On accepte les booléens
+            denormalizationContext: ['groups' => ['user:create'], 'filter_bool' => true],
         ),
         // On autorise seulement la lecture de son propre profil
         new Get(security: "is_granted('ROLE_USER') and object == user"),
