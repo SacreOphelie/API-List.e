@@ -47,10 +47,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['user:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
-    #[Groups(['user_read', 'user:create'])]
+    #[Groups(['user:read', 'user:create'])]
     #[Assert\NotBlank]
     #[Assert\Email]
     private ?string $email = null;
@@ -105,11 +106,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $lastName = null;
 
     #[ORM\Column(length: 255, nullable: true)]
+    #[Groups(['user:read'])]
     private ?string $profilePicture = null;
 
     // On ajoute un champ qui ne s'enregisre pas dans la bdd 
     #[Assert\Image(maxSize: '2M', mimeTypes: ['image/jpeg', 'image/png', 'image/webp'])]
-    #[Groups(['user:read', 'user:create'])]
+    #[Groups(['user:create'])]
     private ?File $profilePictureFile = null;
 
     #[ORM\Column]
